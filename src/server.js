@@ -1,22 +1,61 @@
 require('dotenv').config();
 
+const express = require('express');
+const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
-const app = require('./app');
 const connectDB = require('./config/database');
 
-// DB
+// ==========================
+// APP INIT
+// ==========================
+const app = express();
+
+// ==========================
+// DATABASE CONNECTION
+// ==========================
 connectDB();
 
-// Security middlewares compatible with Express 5
-// NOTE: express-mongo-sanitize and xss-clean were removed — they mutate
-// req.query which is read-only in Express 5 and crash every request.
+// ==========================
+// SECURITY MIDDLEWARES
+// ==========================
+
+// Security headers
 app.use(helmet());
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 
-// loan routes (were missing in app.js)
-app.use('/api/loans', require('./routes/loan.routes'));
+// CORS
+app.use(cors({
+    origin: '*'
+}));
 
+// Rate limiting
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100
+});
+app.use(limiter);
+// 6a086160e6a234cc9845988d
+
+// Body parser
+app.use(express.json());
+
+// ==========================
+// ROUTES
+// ==========================
+const authRoutes = require('./routes/auth.routes');
+const loanRoutes = require('./routes/loan.routes');
+const paymentRoutes = require('./routes/payment.routes');
+
+app.use('/api/auth', authRoutes);
+app.use('/api/loans', loanRoutes);
+app.use('/api/payments', paymentRoutes);
+
+// ==========================
+// SERVER START
+// ==========================
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

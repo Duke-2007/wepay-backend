@@ -2,48 +2,42 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
 
-    fullname:{
-        type:String,
-        required:true
+    fullname: {
+        type: String,
+        required: true
     },
 
-    email:{
-        type:String,
-        required:true,
-        unique:true
+    email: {
+        type: String,
+        required: true,
+        unique: true
     },
 
-    phone:{
-        type:String
+    phone: {
+        type: String
     },
 
-    password:{
-        type:String,
-        required:true
+    password: {
+        type: String,
+        required: true
     },
 
-    role:{
-        type:String,
-        enum:[
-            'customer',
-            'super_admin',
-            'finance_manager',
-            'loan_officer',
-            'support_staff'
-        ],
-        default:'customer'
+    national_id: {
+        type: String
     },
 
-    national_id:{
-        type:String
+    address: {
+        type: String
     },
 
-    address:{
-        type:String
+    role: {
+        type: String,
+        enum: ['user', 'admin'],
+        default: 'user'
     }
 
-},{
-    timestamps:true
+}, {
+    timestamps: true
 });
 
 module.exports =

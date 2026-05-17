@@ -20,10 +20,19 @@ const paymentSchema = new mongoose.Schema({
     },
 
     payment_method:{
-        type:String,
-        enum:['bank_transfer','mobile_money','cash'],
-        default:'bank_transfer'
-    },
+    type:String,
+
+    enum:[
+        'momo',
+        'bank',
+        'card',
+        'cash',
+        'airtel',
+        'mtn'
+    ],
+
+    default:'momo'
+},
 
     transaction_ref:{
         type:String

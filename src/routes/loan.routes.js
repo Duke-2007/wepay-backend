@@ -1,10 +1,12 @@
 const express = require('express');
+
 const router = express.Router();
 
 const {
     createLoan,
     getMyLoans,
-    getAllLoans
+    getAllLoans,
+    updateApplicationStatus
 } = require('../controllers/loan.controller');
 
 const verifyToken =
@@ -14,11 +16,44 @@ const verifyAdmin =
 require('../middleware/verifyAdmin');
 
 
-// CUSTOMER
-router.post('/', verifyToken, createLoan);
-router.get('/my', verifyToken, getMyLoans);
+// ==========================
+// USER ROUTES
+// ==========================
 
-// ADMIN
-router.get('/', verifyToken, verifyAdmin, getAllLoans);
+// CREATE LOAN
+router.post(
+    '/',
+    verifyToken,
+    createLoan
+);
+
+// GET MY LOANS
+router.get(
+    '/my',
+    verifyToken,
+    getMyLoans
+);
+
+
+// ==========================
+// ADMIN ROUTES
+// ==========================
+
+// GET ALL LOANS
+router.get(
+    '/',
+    verifyToken,
+    verifyAdmin,
+    getAllLoans
+);
+
+// UPDATE LOAN STATUS
+router.put(
+    '/:id/status',
+    verifyToken,
+    verifyAdmin,
+    updateApplicationStatus
+);
+
 
 module.exports = router;

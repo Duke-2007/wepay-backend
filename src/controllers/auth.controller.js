@@ -3,7 +3,6 @@ const bcrypt = require('bcryptjs');
 
 const otpStore = require('../utils/otp.store');
 
-const sendSMS = require('../services/sms.service');
 
 const {
     generateAccessToken,
@@ -83,6 +82,7 @@ const login = async (req, res) => {
 
         const { email, password } = req.body;
 
+        // FIND USER
         const user = await User.findOne({ email });
 
         if (!user) {
@@ -94,8 +94,8 @@ const login = async (req, res) => {
 
         }
 
-        const isMatch =
-        await bcrypt.compare(
+        // CHECK PASSWORD
+        const isMatch = await bcrypt.compare(
             password,
             user.password
         );
@@ -113,34 +113,50 @@ const login = async (req, res) => {
         const otp =
         Math.floor(100000 + Math.random() * 900000);
 
+        // STORE OTP
         otpStore.set(user._id.toString(), {
+
             otp,
-            expires: Date.now() + 5 * 60 * 1000
+
+            expires:
+            Date.now() + 5 * 60 * 1000
+
         });
 
-        // SEND SMS
-        await sendSMS(
-            user.phone,
-            `WEPAY OTP: Your login code is ${otp}`
+        // SEND EMAIL OTP
+        const sendEmail =
+        require('../services/email.service');
+
+        await sendEmail(
+
+            user.email,
+
+            'WEPAY OTP CODE',
+
+            `Your OTP code is ${otp}`
+
         );
 
         return res.status(200).json({
+
             success: true,
             message: "OTP sent successfully",
             userId: user._id
+
         });
 
     } catch (error) {
 
         return res.status(500).json({
+
             success: false,
             message: error.message
+
         });
 
     }
 
 };
-
 
 // ==========================
 // VERIFY OTP

@@ -2,73 +2,56 @@ const express = require('express');
 
 const router = express.Router();
 
-const authMiddleware =
-require('../middleware/auth.middleware');
-
-const roleMiddleware =
-require('../middleware/role.middleware');
-const upload =
-require('../middleware/upload.middleware');
-
-
 const {
-
     createPayment,
-    getMyPayments,
     verifyPayment,
+    getMyPayments,
     getLoanPayments
-
 } = require('../controllers/payment.controller');
 
-router.post(
-    '/create',
+const verifyToken =
+require('../middleware/verifyToken');
 
-    authMiddleware,
-
-    upload.single('payment_proof'),
-
-    createPayment
-);
+const verifyAdmin =
+require('../middleware/verifyAdmin');
 
 
-// CUSTOMER PAYMENT
+// ==========================
+// USER ROUTES
+// ==========================
+
+// CREATE PAYMENT
 router.post(
     '/',
-    authMiddleware,
-    roleMiddleware('customer'),
+    verifyToken,
     createPayment
 );
 
-
-// CUSTOMER HISTORY
+// GET MY PAYMENTS
 router.get(
     '/my',
-    authMiddleware,
-    roleMiddleware('customer'),
+    verifyToken,
     getMyPayments
 );
 
 
-// ADMIN VIEW LOAN PAYMENTS
+// ==========================
+// ADMIN ROUTES
+// ==========================
+
+// GET LOAN PAYMENTS
 router.get(
     '/loan/:loanId',
-    authMiddleware,
-    roleMiddleware(
-        'super_admin',
-        'finance_manager'
-    ),
+    verifyToken,
+    verifyAdmin,
     getLoanPayments
 );
+
+// VERIFY PAYMENT
 router.put(
-    '/verify/:id',
-
-    authMiddleware,
-
-    roleMiddleware(
-        'admin',
-        'finance_officer'
-    ),
-
+    '/:id/verify',
+    verifyToken,
+    verifyAdmin,
     verifyPayment
 );
 

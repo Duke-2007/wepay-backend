@@ -92,10 +92,61 @@ const getAllLoans = async (req, res) => {
     }
 
 };
+const updateApplicationStatus =
+async(req,res)=>{
+
+    try{
+
+        const { id } = req.params;
+
+        const { status } = req.body;
+
+        const application =
+        await Application.findByIdAndUpdate(
+
+            id,
+
+            { status },
+
+            { new:true }
+
+        );
+
+        if(!application){
+
+            return res.status(404).json({
+                success:false,
+                message:'Application not found'
+            });
+
+        }
+
+        return res.status(200).json({
+
+            success:true,
+
+            message:`Application ${status}`,
+
+            application
+
+        });
+
+    }
+    catch(error){
+
+        return res.status(500).json({
+            success:false,
+            message:error.message
+        });
+
+    }
+
+};
 
 
 module.exports = {
     createLoan,
     getMyLoans,
-    getAllLoans
+    getAllLoans,
+    updateApplicationStatus
 };
