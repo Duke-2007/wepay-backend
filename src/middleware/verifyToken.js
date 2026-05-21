@@ -1,38 +1,51 @@
 const jwt = require('jsonwebtoken');
+const User = require('../models/User.model');
 
-const verifyToken = (req, res, next) => {
-
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader) {
-        return res.status(401).json({
-            success: false,
-            message: "No token provided"
-        });
-    }
-
-    const token = authHeader.split(' ')[1];
-
-    if (!token) {
-        return res.status(401).json({
-            success: false,
-            message: "Invalid token format"
-        });
-    }
+const verifyToken = async (req, res, next) => {
 
     try {
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const authHeader = req.headers.authorization;
 
-        req.user = decoded;
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+
+            return res.status(401).json({
+                success: false,
+                message: 'No token provided'
+            });
+
+        }
+
+        const token = authHeader.split(' ')[1];
+
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        // GET FULL USER
+        const user = await User.findById(decoded.id);
+
+        if (!user) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+
+        }
+
+        // STORE FULL USER
+        req.user = user;
 
         next();
 
-    } catch (error) {
+    }
+    catch (error) {
 
-        return res.status(403).json({
+        return res.status(401).json({
             success: false,
-            message: "Token is invalid or expired"
+            message: 'Invalid token'
         });
 
     }

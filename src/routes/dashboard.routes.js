@@ -2,24 +2,30 @@ const express = require('express');
 
 const router = express.Router();
 
-const authMiddleware =
-require('../middleware/auth.middleware');
-
-const roleMiddleware =
-require('../middleware/role.middleware');
-
 const {
     getDashboardStats
 } = require('../controllers/dashboard.controller');
 
+const verifyToken =
+require('../middleware/verifyToken');
+
+const verifyAdmin =
+require('../middleware/verifyAdmin');
+
+
+// ADMIN DASHBOARD
 router.get(
-    '/',
-    authMiddleware,
-    roleMiddleware(
-        'super_admin',
-        'finance_manager',
-        'loan_officer'
-    ),
+    '/admin',
+    verifyToken,
+    verifyAdmin,
+    getDashboardStats
+);
+
+
+// USER DASHBOARD
+router.get(
+    '/user',
+    verifyToken,
     getDashboardStats
 );
 

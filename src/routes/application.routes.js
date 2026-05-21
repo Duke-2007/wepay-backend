@@ -20,32 +20,28 @@ const roleMiddleware =
 require('../middleware/role.middleware');
 
 
-// CUSTOMER CREATE
+// CUSTOMER CREATE APPLICATION
 router.post(
     '/',
     authMiddleware,
-    roleMiddleware('customer'),
     createApplication
 );
 
 
-// CUSTOMER GET OWN
+// CUSTOMER GET OWN APPLICATIONS
 router.get(
     '/my',
     authMiddleware,
-    roleMiddleware('customer'),
     getMyApplications
 );
 
 
-// ADMIN GET ALL
+// ADMIN GET ALL APPLICATIONS
 router.get(
     '/',
     authMiddleware,
     roleMiddleware(
-        'super_admin',
-        'loan_officer',
-        'finance_manager'
+        'admin'
     ),
     getAllApplications
 );
@@ -56,9 +52,7 @@ router.put(
     '/:id/status',
     authMiddleware,
     roleMiddleware(
-        'loan_officer',
-        'finance_manager',
-        'super_admin'
+        'admin'
     ),
     updateApplicationStatus
 );
